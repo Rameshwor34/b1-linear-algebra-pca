@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B1 · Linear Algebra &amp; PCA from scratch</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
+    --accent:#58a6ff; --accent2:#3fb950; --warn:#d29922; --danger:#f85149;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 20px 64px}
+  header.hero{padding:48px 0 8px;text-align:left}
+  .eyebrow{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+  h1{font-size:44px;line-height:1.08;margin:10px 0 12px}
+  h1 .thin{color:var(--muted);font-weight:400}
+  .lede{font-size:18px;color:var(--muted);max-width:760px;margin:0}
+  .badges{margin:18px 0 6px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--muted)}
+  .badge b{color:var(--text)}
+  blockquote.claim{border-left:4px solid var(--accent);background:var(--card);margin:26px 0;padding:16px 20px;border-radius:0 var(--radius) var(--radius) 0;font-size:17px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:24px 0}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center}
+  .stat .num{font-size:30px;font-weight:800;color:var(--accent)}
+  .stat .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+  h2{margin-top:44px;font-size:24px;border-bottom:1px solid var(--border);padding-bottom:8px}
+  pre{background:#010409;border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;overflow-x:auto;font-size:13.5px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  p code{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:13px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--border);padding:9px 12px;text-align:left}
+  th{background:var(--card)}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fig{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:18px 0}
+  .fig img{width:100%;height:auto;display:block}
+  .fig figcaption{color:var(--muted);font-size:13px;margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr} h1{font-size:32px}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:18px}
+  .ok{color:var(--accent2);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">AI/ML Portfolio · B1 · Foundations</div>
+  <h1>Linear Algebra &amp; PCA <span class="thin">from scratch</span></h1>
+  <p class="lede">LU · QR · Eigen · SVD · PCA · Whitening — dense factorizations built with
+  NumPy arrays and loops only, then verified against LAPACK. Every routine ships with
+  property-based tests, a numerical-stability study, and an honest benchmark.</p>
+  <div class="badges">
+    <span class="badge">Python <b>3.10–3.12</b></span>
+    <span class="badge">NumPy only <b>(no np.linalg in the library)</b></span>
+    <span class="badge">Coverage <b>93.8%</b></span>
+    <span class="badge">Tests <b>179 passing</b></span>
+    <span class="badge">License <b>MIT</b></span>
+  </div>
+</header>
+
+<blockquote class="claim">
+  “Every routine matches LAPACK to a stated tolerance, and I can explain — with plots —
+  where and why mine is slower or less stable.”
+</blockquote>
+
+<div class="stats">
+  <div class="stat"><div class="num">4</div><div class="lbl">factorizations from scratch</div></div>
+  <div class="stat"><div class="num">8</div><div class="lbl">numerical experiments (E1–E8)</div></div>
+  <div class="stat"><div class="num">93.8%</div><div class="lbl">test coverage (target ≥ 90%)</div></div>
+  <div class="stat"><div class="num">3</div><div class="lbl">PCA solvers, cross-checked</div></div>
+</div>
+
+<h2>The interface</h2>
+<pre><code>from b1_linalg import lu_factor, qr_householder, eigh_qr, svd_jacobi, PCA
+
+P, L, U  = lu_factor(A)                        # PA = LU
+Q, R     = qr_householder(A, mode="reduced")
+lam, V   = eigh_qr(S, tol=1e-12)               # S symmetric
+U, s, Vt = svd_jacobi(A, full_matrices=False)
+pca = PCA(n_components=0.95, solver="svd", whiten="zca").fit(X)
+Z   = pca.transform(X)</code></pre>
+<p>No <code>np.linalg.*</code>, no SciPy, no scikit-learn <em>inside the library</em> —
+they are oracles in tests and benchmarks only. Architecture:
+<code>utils → lu · qr → eig · svd → pca</code>.</p>
+
+<figure class="fig">
+  <img src="assets/svd_geometry.svg" alt="SVD geometry: rotate, stretch, rotate">
+  <figcaption>The SVD <code>A = UΣVᵀ</code> is the geometric spine: <code>Vᵀ</code> rotates the unit
+  circle, <code>Σ</code> stretches it into an ellipse (semi-axes = singular values), <code>U</code> rotates the result.</figcaption>
+</figure>
+
+<h2>Headline results</h2>
+<table>
+  <tr><th>Experiment</th><th>Setup</th><th>Result</th></tr>
+  <tr><td><b>E2</b></td><td>Läuchli orthogonality at ε=10⁻⁸</td>
+      <td class="num">CGS 2.236 · MGS 1.29×10⁻⁸ · Householder 3.7×10⁻¹⁶</td></tr>
+  <tr><td><b>E4</b></td><td>Eigen convergence per iteration</td>
+      <td class="num">power (linear) → Wilkinson-shifted QR (cubic deflation)</td></tr>
+  <tr><td><b>E5</b></td><td>σ_min at κ=10⁹, Jacobi vs AᵀA route</td>
+      <td class="num">rel. err 1.5×10⁻⁸ vs <b>1.0</b> (value destroyed)</td></tr>
+  <tr><td><b>E1</b></td><td>Backward errors, κ up to 5×10¹⁸</td>
+      <td class="num">worst LU backward error = 0.11 × nε</td></tr>
+  <tr><td><b>E6</b></td><td>PCA vs scikit-learn (Iris · Wine · digits)</td>
+      <td class="num">min |cos θ| = 1.0 · max ratio diff ≈ 1.6×10⁻¹⁵</td></tr>
+  <tr><td><b>E7</b></td><td>Whitening covariances</td>
+      <td class="num">raw off-diag 1.85 → PCA-rotated ~0 → whitened Cov = I</td></tr>
+</table>
+
+<figure class="fig">
+  <img src="assets/e2_lauchli.svg" alt="E2 Lauchli orthogonality loss">
+  <figcaption><b>E2.</b> Loss of orthogonality on the Läuchli matrix: CGS ∝ κ² collapses,
+  MGS ∝ κ degrades, Householder stays at machine ε. This is why production QR is Householder-based.</figcaption>
+</figure>
+
+<div class="grid2">
+  <figure class="fig">
+    <img src="assets/e4_convergence.svg" alt="E4 eigenvalue convergence">
+    <figcaption><b>E4.</b> Convergence per iteration: power (linear), unshifted QR, Wilkinson-shifted QR, cyclic Jacobi.</figcaption>
+  </figure>
+  <figure class="fig">
+    <img src="assets/e5_sigma_min.svg" alt="E5 sigma min accuracy">
+    <figcaption><b>E5.</b> σ<sub>min</sub> accuracy vs condition number. The AᵀA route squares κ — never form AᵀA.</figcaption>
+  </figure>
+</div>
+
+<h2>Modules</h2>
+<div class="grid2">
+  <div class="card"><h3>LU · <code>lu.py</code></h3><p>Partial pivoting, <code>PA = LU</code> (⅔n³ flops); solve / det / inverse; Wilkinson growth-factor study (E3).</p></div>
+  <div class="card"><h3>QR · <code>qr.py</code></h3><p>CGS, MGS, Householder, Givens; reduced &amp; full; least squares via <code>Rx = Qᵀb</code>.</p></div>
+  <div class="card"><h3>Eigen · <code>eig.py</code></h3><p>Power / Rayleigh → tridiagonal + Wilkinson-shifted QR; cyclic Jacobi cross-check.</p></div>
+  <div class="card"><h3>SVD · <code>svd.py</code></h3><p>One-sided Jacobi &amp; Golub–Kahan bidiagonalisation; pinv, rank, low-rank approximation (Eckart–Young).</p></div>
+  <div class="card"><h3>PCA · <code>pca.py</code></h3><p>SVD, covariance-eig and power-iteration solvers (all cross-checked); PCA/ZCA whitening; variance-based k.</p></div>
+  <div class="card"><h3>Tests · <code>tests/</code></h3><p>pytest + hypothesis; Hilbert, Vandermonde, Läuchli suites; invariants and scaled tolerances — never raw-output equality.</p></div>
+</div>
+
+<h2>Reproduce everything</h2>
+<pre><code>git clone https://github.com/Rameshwor34/b1-linear-algebra-pca.git
+cd b1-linear-algebra-pca
+make all        # install → lint → tests+coverage → experiments E1–E8 → docs assets</code></pre>
+<p>Definition of done: <span class="ok">✔</span> 8 experiments reproduced ·
+<span class="ok">✔</span> ≥ 90% line coverage (93.8%) ·
+<span class="ok">✔</span> headline figures E2/E4/E5 above ·
+<span class="ok">✔</span> fresh clone runs with <code>make all</code> ·
+<span class="ok">✔</span> published on GitHub Pages.</p>
+
+<footer>
+  B1 · Linear Algebra &amp; PCA from scratch — Rameshwor Poudel ·
+  <a href="https://github.com/Rameshwor34/b1-linear-algebra-pca">github.com/Rameshwor34/b1-linear-algebra-pca</a> ·
+  Theory: <a href="https://github.com/Rameshwor34/b1-linear-algebra-pca/blob/main/docs/theory.md">theory.md</a> ·
+  Stability: <a href="https://github.com/Rameshwor34/b1-linear-algebra-pca/blob/main/docs/stability.md">stability.md</a>
+</footer>
+
+</div>
+</body>
+</html>

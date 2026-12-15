@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "b1-linear-algebra-pca"
+version = "1.0.0"
+description = "Linear algebra and PCA from scratch: LU, QR, eigendecomposition, SVD and whitening with NumPy only, verified against LAPACK"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Rameshwor Poudel", email = "rameshwor34@gmail.com" }]
+keywords = ["linear-algebra", "pca", "svd", "numerical-methods", "from-scratch"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.4",
+    "hypothesis>=6.100",
+    "pytest-cov>=4.1",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+]
+bench = [
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "numba>=0.59",
+]
+dev = [
+    "pytest>=7.4",
+    "hypothesis>=6.100",
+    "pytest-cov>=4.1",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "matplotlib>=3.8",
+    "numba>=0.59",
+    "ruff>=0.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/Rameshwor34/b1-linear-algebra-pca"
+Repository = "https://github.com/Rameshwor34/b1-linear-algebra-pca"
+Issues = "https://github.com/Rameshwor34/b1-linear-algebra-pca/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["b1_linalg"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = false

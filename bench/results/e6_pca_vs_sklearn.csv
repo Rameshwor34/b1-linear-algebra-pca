@@ -1,0 +1,6 @@
+experiment,dataset,n_samples,n_features,max_ratio_abs_diff,min_abs_cos_significant,n_significant,tail_subspace_cos,status
+E6,iris,150,4,2.4424906541753444e-15,1.0,4,1.0,ok
+E6,wine,178,13,1.5543122344752192e-15,0.9999999999999998,13,1.0,ok
+E6,digits,1797,64,1.582067810090848e-15,1.0000000000000027,61,0.9999999999999998,ok
+E6,synthetic_gaussian,500,6,5.551115123125783e-16,0.9999999999999999,6,1.0,ok
+E6,mnist_openml_subsample,0,0,nan,nan,0,nan,skipped_set_B1_FETCH_MNIST_1_to_fetch
