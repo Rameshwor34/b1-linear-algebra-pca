@@ -26,7 +26,7 @@ jobs:
           pip install -e ".[test,bench]"
       - name: Lint (ruff)
         run: ruff check src tests experiments bench scripts
-      - name: Tests with coverage (gate: >= 90%)
+      - name: "Tests with coverage (gate: >= 90%)"
         run: python -m pytest --cov=b1_linalg --cov-report=term-missing -q
       - name: Benchmark smoke (E2 + E5, quick sizes)
         run: python bench/run_bench.py --only E2,E5 --quick
