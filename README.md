@@ -16,6 +16,9 @@ Every routine ships with property-based tests, a numerical-stability study, and 
 
 [**🌐 Live documentation site**](https://rameshwor34.github.io/b1-linear-algebra-pca/) · [**📐 Theory**](docs/theory.md) · [**📉 Stability study**](docs/stability.md)
 
+
+[Research & protocol](https://rameshwor34.github.io/b1-linear-algebra-pca/research.html)
+
 </div>
 
 ---
